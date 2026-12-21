@@ -1,0 +1,6 @@
+# 采集缓存
+.cache/
+__pycache__/
+*.pyc
+
+.DS_Store
