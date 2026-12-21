@@ -52,6 +52,31 @@
 
 Sources are primarily public channels including Cailian Press, Jinshi, Tonghuashun, Bloomberg, CNINFO, and the Shanghai and Shenzhen exchanges. Key indices and turnover figures are cross-checked against at least two sources. Sentiment calls and reasons for consecutive limit-ups distinguish confirmed facts from speculation. Northbound flows are reported on a turnover basis. Any conflicting or missing figures are flagged explicitly rather than replaced with guesses.
 
+## Automation & Validation
+
+Python 3 standard library only — no third-party packages required.
+
+```bash
+# 1. Fetch market data (indices / breadth / limit-up pools / sector flows / margin / northbound / futures & FX)
+#    Reuses the cache when it is younger than 6 hours
+python3 scripts/fetch_market.py
+
+# 2. Build the daily skeleton: quantitative tables are filled in, only analysis text remains
+python3 scripts/run_daily.py draft
+
+# 3. Strict validation (zero ERROR, zero WARN) -> refresh index -> commit & push
+python3 scripts/run_daily.py finalize
+
+# Routine check: validate all briefs and verify the index is up to date
+python3 scripts/run_daily.py check
+```
+
+- `scripts/fetch_market.py`: parallel fetch with caching in `.cache/`; supports `--date`, `--refresh`, `--max-age`, `--json`
+- `scripts/run_daily.py`: `draft` / `finalize` / `check` to chain fetch, validation, indexing and publishing
+- `scripts/check_report.py`: validates sections, tags, tables, source attribution, placeholders and size; supports `--all`, `--strict`
+- `scripts/update_index.py`: regenerates the Chinese and English index tables in reverse chronological order
+- `templates/早报模板.md`: fixed section layout and writing rules
+
 ## Disclaimer
 
 All content is compiled from public information and is for research reference only. It does not constitute investment advice. Markets carry risk; decisions require caution.

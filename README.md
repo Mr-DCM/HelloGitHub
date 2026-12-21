@@ -52,6 +52,30 @@
 
 数据以财联社、金十、同花顺、彭博、巨潮资讯、沪深交易所等公开渠道为主，关键指数与成交额至少双源交叉验证；市场情绪与连板原因区分已确证事实与推测；北向资金采用成交额口径。存在口径差异或数据缺失时均显式标注，不以推测替代事实。
 
+## 自动化与校验
+
+仅依赖 Python 3 标准库，无需安装第三方包。
+
+```bash
+# 1. 采集行情（指数/涨跌分布/涨停池/行业资金/两融/北向/期货汇率），默认复用 6 小时内缓存
+python3 scripts/fetch_market.py
+
+# 2. 生成当日早报骨架：定量表格自动填好，只需补写分析段落与新闻
+python3 scripts/run_daily.py draft
+
+# 3. 严格校验（零 ERROR 零 WARN）→ 刷新索引 → 提交推送
+python3 scripts/run_daily.py finalize
+
+# 日常检查：校验全部早报 + 确认索引为最新
+python3 scripts/run_daily.py check
+```
+
+- `scripts/fetch_market.py`：并发抓取并缓存到 `.cache/`，支持 `--date`、`--refresh`、`--max-age`、`--json`
+- `scripts/run_daily.py`：`draft` / `finalize` / `check`，一键串联采集、校验、索引与发布
+- `scripts/check_report.py`：七大板块、标签、表格、来源标注、占位符与体量校验，支持 `--all`、`--strict`
+- `scripts/update_index.py`：按日期倒序自动维护中英文索引表
+- `templates/早报模板.md`：固定板块与写作约束模板
+
 ## 免责声明
 
 本仓库内容来源于公开信息，仅供研究参考，不构成投资建议。市场有风险，决策需谨慎。

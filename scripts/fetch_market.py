@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""早报数据采集：一次性拉取指数、涨停池、两融、北向、期货汇率并输出 Markdown。
+"""早报数据采集：一次性拉取指数、涨跌分布、涨停池、行业板块资金、两融、北向、期货汇率并输出 Markdown。
 
 用法:
     python3 scripts/fetch_market.py                # 基准日=最近一个已收盘交易日
     python3 scripts/fetch_market.py --date 20261218
     python3 scripts/fetch_market.py --refresh      # 强制重新抓取
+    python3 scripts/fetch_market.py --max-age 6    # 缓存可用时长（小时），0=不复用
     python3 scripts/fetch_market.py --json         # 额外输出 JSON
 
 仅依赖 Python 标准库，数据源均为公开行情接口。
@@ -233,37 +234,72 @@ def fetch_northbound():
     return out
 
 
-# ---------------------------------------------------------------- 全市场涨跌（新浪）
-SINA_LIST = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
-             "Market_Center.getHQNodeData?node=hs_a&num=100&sort=symbol&asc=1"
-             "&_s_r_a=page&page={page}")
+# ---------------------------------------------------------------- 行业板块涨跌与主力资金
+def _dc_get(params, retries=3):
+    """东财数据中心 GET，遇到限流/空结果重试。返回 JSON dict 或 None。"""
+    url = f"{DC}?{urllib.parse.urlencode(params)}"
+    for i in range(retries):
+        txt = http_get(url, retries=0)
+        if txt:
+            try:
+                d = json.loads(txt)
+                if d.get("result"):
+                    return d
+            except Exception:  # noqa: BLE001
+                pass
+        time.sleep(0.8 * (i + 1))
+    return None
 
 
-def fetch_all_a():
-    """新浪全市场个股（约5500只），并发分页；返回 rows 或 None。"""
-    def get(page):
-        txt = http_get(SINA_LIST.format(page=page), retries=1, timeout=15)
-        if not txt:
-            return []
-        try:
-            return json.loads(txt)
-        except Exception:  # noqa: BLE001
-            return []
+def fetch_industry_flow(date):
+    """行业板块涨跌幅与主力净流入（东财行业资金流报表，含申万口径行业名）。
 
+    返回 {date, rows: [{name, pct, net_inflow}]}，net_inflow 单位亿元；失败返回 None。
+    """
+    cols = "BOARD_CODE,BOARD_NAME,TRADE_DATE,CHANGE_RATE,NET_INFLOW"
+    first = _dc_get({"reportName": "RPT_INDUSTRY_FUNDFLOW", "columns": cols,
+                     "pageNumber": 1, "pageSize": 1, "sortColumns": "TRADE_DATE",
+                     "sortTypes": -1})
+    if not first:
+        return None
+    latest = first["result"]["data"][0]["TRADE_DATE"][:10]
+    rows, page = [], 1
+    while page <= 6:
+        d = _dc_get({"reportName": "RPT_INDUSTRY_FUNDFLOW", "columns": cols,
+                     "pageNumber": page, "pageSize": 100,
+                     "sortColumns": "NET_INFLOW", "sortTypes": -1,
+                     "filter": f"(TRADE_DATE='{latest}')"})
+        if not d:
+            break
+        data = d["result"]["data"]
+        rows.extend(data)
+        if len(data) < 100:
+            break
+        page += 1
+    if not rows:
+        return None
+    out = [{"name": r["BOARD_NAME"], "pct": to_float(r.get("CHANGE_RATE")),
+            "net_inflow": round((r.get("NET_INFLOW") or 0) / 1e8, 2)} for r in rows]
+    return {"date": latest, "rows": out}
+
+
+def fetch_industry_flow_fallback():
+    """降级方案：新浪行业板块涨跌幅（无主力资金）。返回 {date: None, rows:[...]}。"""
+    txt = http_get("https://vip.stock.finance.sina.com.cn/q/view/newSinaHy.php",
+                   headers={"Referer": "https://finance.sina.com.cn/"}, encoding="gbk")
+    if not txt:
+        return None
     rows = []
-    with ThreadPoolExecutor(12) as ex:
-        for page_rows in ex.map(get, range(1, 58)):
-            rows.extend(page_rows)
-    return rows or None
-
-
-def summarize_all_a(rows):
-    up = sum(1 for x in rows if float(x.get("changepercent") or 0) > 0)
-    down = sum(1 for x in rows if float(x.get("changepercent") or 0) < 0)
-    flat = len(rows) - up - down
-    amt = sum(float(x.get("amount") or 0) for x in rows) / 1e8  # 亿元
-    return {"total": len(rows), "up": up, "down": down, "flat": flat,
-            "amount_yi": round(amt, 1)}
+    try:
+        raw = txt[txt.index("{"): txt.rindex("}") + 1]
+        for v in json.loads(raw).values():
+            p = v.split(",")
+            if len(p) < 7:
+                continue
+            rows.append({"name": p[1], "pct": to_float(p[5]), "net_inflow": None})
+    except Exception:  # noqa: BLE001
+        return None
+    return {"date": None, "rows": rows} if rows else None
 
 
 # ---------------------------------------------------------------- 日期与缓存
@@ -284,41 +320,74 @@ def cache_path(name):
     return os.path.join(CACHE_DIR, name)
 
 
+def _fetch_all_parallel(date_compact):
+    """并发抓取全部数据块，显著缩短整体耗时。"""
+    codes = [c for c, _ in INDEX_CODES]
+
+    def klines():
+        with ThreadPoolExecutor(6) as ex:
+            return {c: r for c, r in zip(codes, ex.map(lambda c: fetch_kline(c, n=5), codes))}
+
+    with ThreadPoolExecutor(8) as ex:
+        f_quotes = ex.submit(fetch_quotes, codes)
+        f_klines = ex.submit(klines)
+        f_zt = ex.submit(fetch_pool, "ZT", date_compact)
+        f_zb = ex.submit(fetch_pool, "ZB", date_compact)
+        f_dt = ex.submit(fetch_pool, "DT", date_compact, "fund%3Aasc")
+        f_margin = ex.submit(fetch_margin)
+        f_north = ex.submit(fetch_northbound)
+        f_fut = ex.submit(fetch_futures)
+        f_flow = ex.submit(fetch_industry_flow, date_compact)
+        f_flow_fb = ex.submit(fetch_industry_flow_fallback)
+        zdfb = fetch_zdfenbu(date_compact)
+        quotes = f_quotes.result()
+        kl = f_klines.result()
+        zt_tc, zt = f_zt.result()
+        zb_tc, zb = f_zb.result()
+        dt_tc, dt = f_dt.result()
+        margin = f_margin.result()
+        north = f_north.result()
+        fut = f_fut.result()
+        flow = f_flow.result()
+        flow_fb = f_flow_fb.result()
+    return {"quotes": quotes, "klines": kl, "zt_tc": zt_tc, "zt": zt,
+            "zb_tc": zb_tc, "zb": zb, "dt_tc": dt_tc, "dt": dt,
+            "zdfenbu": zdfb, "margin": margin, "northbound": north,
+            "futures": fut, "industry_flow": flow or flow_fb}
+
+
+def load_snapshot(date=None, refresh=False, max_age=6):
+    """返回 (base_date, data)；data 结构见 main()。供 run_daily.py 复用。"""
+    base = date or prev_trade_date()
+    if not base:
+        return None, None
+    if len(base) == 8:
+        base = f"{base[:4]}-{base[4:6]}-{base[6:8]}"
+    date_compact = base.replace("-", "")
+    snap = cache_path(f"raw-{date_compact}.json")
+    if (os.path.exists(snap) and not refresh and max_age > 0
+            and time.time() - os.path.getmtime(snap) < max_age * 3600):
+        return base, json.load(open(snap))
+    data = {"date": base, **_fetch_all_parallel(date_compact),
+            "generated": time.strftime("%Y-%m-%d %H:%M:%S")}
+    json.dump(data, open(snap, "w"), ensure_ascii=False)
+    return base, data
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="基准日 YYYYMMDD")
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--max-age", type=float, default=6,
+                    help="缓存有效小时数（默认 6；0 表示不复用）")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    base = args.date or prev_trade_date()
-    if not base:
+    base, data = load_snapshot(args.date, refresh=args.refresh, max_age=args.max_age)
+    if not data:
         print("无法确定基准交易日", file=sys.stderr)
         return 1
-    if len(base) == 8:
-        base = f"{base[:4]}-{base[4:6]}-{base[6:8]}"
-    date_compact = base.replace("-", "")
     print(f"# 基准交易日: {base}  (缓存目录 {CACHE_DIR})\n")
-
-    snap = cache_path(f"raw-{date_compact}.json")
-    if os.path.exists(snap) and not args.refresh:
-        data = json.load(open(snap))
-    else:
-        quotes = fetch_quotes([c for c, _ in INDEX_CODES])
-        klines = {c: fetch_kline(c, n=5) for c, _ in INDEX_CODES}
-        zt_tc, zt = fetch_pool("ZT", date_compact)
-        zb_tc, zb = fetch_pool("ZB", date_compact)
-        dt_tc, dt = fetch_pool("DT", date_compact, sort="fund%3Aasc")
-        zdfb = fetch_zdfenbu(date_compact)
-        margin = fetch_margin()
-        north = fetch_northbound()
-        fut = fetch_futures()
-        data = {"date": base, "quotes": quotes, "klines": klines,
-                "zt_tc": zt_tc, "zt": zt, "zb_tc": zb_tc, "zb": zb,
-                "dt_tc": dt_tc, "dt": dt, "zdfenbu": zdfb,
-                "margin": margin, "northbound": north, "futures": fut,
-                "generated": time.strftime("%Y-%m-%d %H:%M:%S")}
-        json.dump(data, open(snap, "w"), ensure_ascii=False)
     render(data)
     if args.json:
         print(json.dumps(data, ensure_ascii=False)[:2000])
@@ -426,10 +495,12 @@ def render(data):
     add("\n## E. 北向成交额口径\n")
     nb = data.get("northbound") or []
     if nb:
-        total = sum(x.get("deal_amt") or 0 for x in nb)
-        parts = " + ".join(f"{'沪' if x['type']=='001' else '深'}股通 {x['deal_amt']:.2f}亿"
+        # 接口 DEAL_AMT 字段除以 100 得亿元（与交易所披露的 929.78 亿/905.95 亿一致）
+        yi = lambda v: (v or 0) / 100  # noqa: E731
+        total = sum(yi(x.get("deal_amt")) for x in nb)
+        parts = " + ".join(f"{'沪' if x['type']=='001' else '深'}股通 {yi(x['deal_amt']):.2f}亿"
                            for x in nb)
-        add(f"- {nb[0]['date']}：{parts} = 合计 **{total:.2f} 亿元**")
+        add(f"- {nb[0]['date']}：{parts} = 合计 **{total:.2f} 亿元**（交易所披露口径）")
     else:
         add("- [数据缺失] 北向成交额接口未返回")
 
@@ -440,6 +511,45 @@ def render(data):
         pct = f.get("pct")
         add(f"| {f['name']} | **{f['price']}** | "
             f"{f'{pct:+.2f}%' if pct is not None else '—'} | {f.get('time', '—')} |")
+
+    add("\n## G. 行业板块涨跌与主力资金\n")
+    fl = data.get("industry_flow")
+    if fl and fl.get("rows"):
+        rows = fl["rows"]
+        has_net = any(r.get("net_inflow") is not None for r in rows)
+        tag = f"（{fl['date']}，东财行业资金流口径）" if fl.get("date") else "（新浪行业板块口径，主力资金 [数据缺失]）"
+        add(f"- 覆盖行业 **{len(rows)}** 个{tag}")
+        by_pct = sorted([r for r in rows if r.get("pct") is not None], key=lambda r: -r["pct"])
+        if by_pct:
+            add("\n### 涨幅前 10\n")
+            add("| 行业 | 涨跌幅 | 主力净流入(亿) |")
+            add("| --- | --- | --- |")
+            for r in by_pct[:10]:
+                net = f"{r['net_inflow']:+.2f}" if r.get("net_inflow") is not None else "—"
+                add(f"| {r['name']} | **{r['pct']:+.2f}%** | {net} |")
+            add("\n### 跌幅前 10\n")
+            add("| 行业 | 涨跌幅 | 主力净流入(亿) |")
+            add("| --- | --- | --- |")
+            for r in by_pct[-10:][::-1]:
+                net = f"{r['net_inflow']:+.2f}" if r.get("net_inflow") is not None else "—"
+                add(f"| {r['name']} | **{r['pct']:+.2f}%** | {net} |")
+        if has_net:
+            by_net = sorted([r for r in rows if r.get("net_inflow") is not None],
+                            key=lambda r: -r["net_inflow"])
+            add("\n### 主力净流入前 10\n")
+            add("| 行业 | 主力净流入(亿) | 涨跌幅 |")
+            add("| --- | --- | --- |")
+            for r in by_net[:10]:
+                pct = f"{r['pct']:+.2f}%" if r.get("pct") is not None else "—"
+                add(f"| {r['name']} | **{r['net_inflow']:+.2f}** | {pct} |")
+            add("\n### 主力净流出前 10\n")
+            add("| 行业 | 主力净流入(亿) | 涨跌幅 |")
+            add("| --- | --- | --- |")
+            for r in by_net[-10:][::-1]:
+                pct = f"{r['pct']:+.2f}%" if r.get("pct") is not None else "—"
+                add(f"| {r['name']} | **{r['net_inflow']:+.2f}** | {pct} |")
+    else:
+        add("- [数据缺失] 行业板块接口未返回（东财/新浪均失败，请人工核对）")
 
     print("\n".join(out))
 
