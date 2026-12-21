@@ -18,7 +18,7 @@
 - **交易日更新** — 仅在 A 股开市日发布，休市跳过
 - **结构固定** — 七大板块，读一次就知道去哪里找
 - **标注严谨** — 方向与重要度双标签，数据双源交叉，口径差异显式说明
-- **纯文本归档** — Markdown 存储，可检索、可对比、可长期回溯
+- **纯文本归档** — Markdown 存储，按月份分目录（如 `FinancialEarlyNews/2026-12/`），可检索、可对比、可长期回溯
 
 ## 内容板块
 
@@ -31,16 +31,6 @@
 | 五 | 热门股票 | 连板梯队、首板、反包、跌停弱势股与龙虎榜动向 |
 | 六 | 公司要闻 | 业绩经营数据与重大公告 |
 | 七 | 操盘策略 | 核心逻辑、关注方向、风险提示、仓位与时间窗口 |
-
-## 早报索引
-
-| 日期 | 交易日 | 早报 |
-| --- | --- | --- |
-| 2026-12-21 | 周一 | [金融早报-20261221](FinancialEarlyNews/金融早报-20261221.md) |
-| 2026-10-16 | 周五 | [金融早报-20261016](FinancialEarlyNews/金融早报-20261016.md) |
-| 2026-10-14 | 周三 | [金融早报-20261014](FinancialEarlyNews/金融早报-20261014.md) |
-| 2026-10-13 | 周二 | [金融早报-20261013](FinancialEarlyNews/金融早报-20261013.md) |
-| 2026-10-12 | 周一 | [金融早报-20261012](FinancialEarlyNews/金融早报-20261012.md) |
 
 ## 阅读约定
 
@@ -63,18 +53,19 @@ python3 scripts/fetch_market.py
 # 2. 生成当日早报骨架：定量表格自动填好，只需补写分析段落与新闻
 python3 scripts/run_daily.py draft
 
-# 3. 严格校验（零 ERROR 零 WARN）→ 刷新索引 → 提交推送
+# 3. 严格校验（零 ERROR 零 WARN）→ 提交推送
 python3 scripts/run_daily.py finalize
 
-# 日常检查：校验全部早报 + 确认索引为最新
+# 日常检查：严格校验全部早报
 python3 scripts/run_daily.py check
 ```
 
 - `scripts/fetch_market.py`：并发抓取并缓存到 `.cache/`，支持 `--date`、`--refresh`、`--max-age`、`--json`
-- `scripts/run_daily.py`：`draft` / `finalize` / `check`，一键串联采集、校验、索引与发布
-- `scripts/check_report.py`：七大板块、标签、表格、来源标注、占位符与体量校验，支持 `--all`、`--strict`
-- `scripts/update_index.py`：按日期倒序自动维护中英文索引表
+- `scripts/run_daily.py`：`draft` / `finalize` / `check`，一键串联采集、校验与发布
+- `scripts/check_report.py`：七大板块、标签、表格、来源标注、占位符、月份目录与体量校验，支持 `--all`、`--strict`
 - `templates/早报模板.md`：固定板块与写作约束模板
+
+早报按发布月份归档：`FinancialEarlyNews/YYYY-M/金融早报-YYYYMMDD.md`（月份不补零，如 `2026-12`、`2027-1`）。
 
 ## 免责声明
 

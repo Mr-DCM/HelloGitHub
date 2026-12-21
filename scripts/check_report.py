@@ -3,7 +3,7 @@
 
 用法:
     python3 scripts/check_report.py                       # 校验最新一份
-    python3 scripts/check_report.py FinancialEarlyNews/金融早报-20261221.md
+    python3 scripts/check_report.py FinancialEarlyNews/2026-12/金融早报-20261221.md
     python3 scripts/check_report.py --all                 # 校验全部
     python3 scripts/check_report.py --strict              # 警告也视为失败
     python3 scripts/check_report.py --quiet               # 仅输出汇总
@@ -74,7 +74,7 @@ def parse_args(argv=None):
 def collect_files(args):
     if args.files:
         return args.files
-    found = sorted(glob.glob(os.path.join(REPORT_DIR, "金融早报-*.md")))
+    found = sorted(glob.glob(os.path.join(REPORT_DIR, "*", "金融早报-*.md")))
     if args.all:
         return found
     return found[-1:] if found else []
@@ -145,6 +145,10 @@ def check_file(path, strict=False, quiet=False):
         d = m.group(1)
         if not (d[:4].isdigit() and 1 <= int(d[4:6]) <= 12 and 1 <= int(d[6:8]) <= 31):
             rep.err(f"文件名日期非法: {d}")
+        parent = os.path.basename(os.path.dirname(os.path.abspath(path)))
+        expect_dir = f"{d[:4]}-{int(d[4:6])}"
+        if parent != expect_dir:
+            rep.err(f"月份目录不符: 文件应位于 FinancialEarlyNews/{expect_dir}/，当前为 {parent}/")
 
     if not lines or not lines[0].startswith("# 📅 **【"):
         rep.err(f"L1: 标题首行格式不符，应为 '# 📅 **【YYYY年M月D日 金融早报】**'")

@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""每日早报自动化：一键采集 → 生成骨架 → 校验 → 更新索引 → 提交推送。
+"""每日早报自动化：一键采集 → 生成骨架 → 校验 → 提交推送。
 
 子命令:
     python3 scripts/run_daily.py draft [--date YYYYMMDD] [--bench YYYYMMDD] [--refresh]
         抓取最新行情并生成带占位符的早报骨架（定量表格已自动填好，只需补分析文字）
     python3 scripts/run_daily.py finalize [--date YYYYMMDD] [--no-push] [--message MSG]
-        严格校验（零 ERROR 零 WARN）→ 刷新中英文索引 → commit → push
+        严格校验（零 ERROR 零 WARN）→ commit → push
     python3 scripts/run_daily.py check
-        校验全部早报 + 检查索引是否最新（不写文件、不提交）
+        严格校验全部早报（不写文件、不提交）
 
+早报按月份归档在 FinancialEarlyNews/YYYY-M/（如 2026-12、2027-1）。
 设计目标：每次出报只抓一次数据、只让模型补写分析段落，骨架中的指数/两融/
 涨停梯队/行业资金等定量内容自动填充，减少重复输出与 token 消耗。
 """
 import argparse
 import datetime
+import glob
 import os
 import subprocess
 import sys
@@ -35,16 +37,17 @@ def weekday_cn(date_str):
 
 
 def report_path(yyyymmdd):
-    return os.path.join(REPORT_DIR, f"金融早报-{yyyymmdd}.md")
+    """FinancialEarlyNews/YYYY-M/金融早报-YYYYMMDD.md（月份不补零，如 2027-1）。"""
+    month_dir = f"{yyyymmdd[:4]}-{int(yyyymmdd[4:6])}"
+    return os.path.join(REPORT_DIR, month_dir, f"金融早报-{yyyymmdd}.md")
 
 
 def find_report(date_arg=None):
     if date_arg:
         p = report_path(date_arg)
         return p if os.path.exists(p) else None
-    files = sorted(f for f in os.listdir(REPORT_DIR)
-                   if f.startswith("金融早报-") and f.endswith(".md"))
-    return os.path.join(REPORT_DIR, files[-1]) if files else None
+    files = sorted(glob.glob(os.path.join(REPORT_DIR, "*", "金融早报-*.md")))
+    return files[-1] if files else None
 
 
 def pct(v, signed=True):
@@ -320,7 +323,7 @@ def cmd_draft(args):
     if os.path.exists(path) and not args.force:
         print(f"[skip] 已存在 {os.path.relpath(path, ROOT)}（如需覆盖加 --force）")
         return 0
-    os.makedirs(REPORT_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     md = build_draft(base, data, f"{report_date[:4]}-{report_date[4:6]}-{report_date[6:8]}")
     open(path, "w", encoding="utf-8").write(md)
     lines = md.count("\n") + 1
@@ -339,9 +342,7 @@ def run(cmd, **kw):
 
 
 def cmd_check(_args):
-    rc = run([sys.executable, "scripts/check_report.py", "--all", "--strict"]).returncode
-    rc2 = run([sys.executable, "scripts/update_index.py", "--check"]).returncode
-    return 1 if (rc or rc2) else 0
+    return run([sys.executable, "scripts/check_report.py", "--all", "--strict"]).returncode
 
 
 def cmd_finalize(args):
@@ -354,11 +355,6 @@ def cmd_finalize(args):
     r1 = run([sys.executable, "scripts/check_report.py", path, "--strict"])
     if r1.returncode != 0:
         print("[abort] 校验未通过（需零 ERROR 零 WARN），已停止提交", file=sys.stderr)
-        return 1
-
-    r2 = run([sys.executable, "scripts/update_index.py"])
-    if r2.returncode != 0:
-        print("[abort] 索引更新失败", file=sys.stderr)
         return 1
 
     run(["git", "add", "-A"])
@@ -397,13 +393,13 @@ def main(argv=None):
     p1.add_argument("--force", action="store_true", help="覆盖已有早报")
     p1.set_defaults(func=cmd_draft)
 
-    p2 = sub.add_parser("finalize", help="校验→更新索引→提交→推送")
+    p2 = sub.add_parser("finalize", help="校验→提交→推送")
     p2.add_argument("--date", help="报告日期 YYYYMMDD（默认最新一份）")
     p2.add_argument("--no-push", action="store_true")
     p2.add_argument("--message", "-m", help="自定义 commit message")
     p2.set_defaults(func=cmd_finalize)
 
-    p3 = sub.add_parser("check", help="校验全部早报与索引")
+    p3 = sub.add_parser("check", help="严格校验全部早报")
     p3.set_defaults(func=cmd_check)
 
     args = ap.parse_args(argv)

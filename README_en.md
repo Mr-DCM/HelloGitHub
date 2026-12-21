@@ -18,7 +18,7 @@
 - **Trading-day updates** — published only on A-share trading days, skipped on holidays
 - **Fixed structure** — seven sections, so you know where to look
 - **Strict attribution** — dual direction and importance tags, cross-checked data points, explicit notes on conflicting figures
-- **Plain-text archive** — stored in Markdown, searchable, comparable and traceable over the long run
+- **Plain-text archive** — stored in Markdown, grouped by month (e.g. `FinancialEarlyNews/2026-12/`), searchable, comparable and traceable over the long run
 
 ## Sections
 
@@ -31,16 +31,6 @@
 | 5 | Hot Stocks | Consecutive limit-ups, first limit-ups, reversals, laggards and top-trade moves |
 | 6 | Company News | Earnings, operations and major announcements |
 | 7 | Trading Strategy | Core logic, focus areas, risk warnings, position sizing and time windows |
-
-## Archive
-
-| Date | Session | Brief |
-| --- | --- | --- |
-| 2026-12-21 | Monday | [金融早报-20261221](FinancialEarlyNews/金融早报-20261221.md) |
-| 2026-10-16 | Friday | [金融早报-20261016](FinancialEarlyNews/金融早报-20261016.md) |
-| 2026-10-14 | Wednesday | [金融早报-20261014](FinancialEarlyNews/金融早报-20261014.md) |
-| 2026-10-13 | Tuesday | [金融早报-20261013](FinancialEarlyNews/金融早报-20261013.md) |
-| 2026-10-12 | Monday | [金融早报-20261012](FinancialEarlyNews/金融早报-20261012.md) |
 
 ## Reading Guide
 
@@ -64,18 +54,19 @@ python3 scripts/fetch_market.py
 # 2. Build the daily skeleton: quantitative tables are filled in, only analysis text remains
 python3 scripts/run_daily.py draft
 
-# 3. Strict validation (zero ERROR, zero WARN) -> refresh index -> commit & push
+# 3. Strict validation (zero ERROR, zero WARN) -> commit & push
 python3 scripts/run_daily.py finalize
 
-# Routine check: validate all briefs and verify the index is up to date
+# Routine check: strict validation of all briefs
 python3 scripts/run_daily.py check
 ```
 
 - `scripts/fetch_market.py`: parallel fetch with caching in `.cache/`; supports `--date`, `--refresh`, `--max-age`, `--json`
-- `scripts/run_daily.py`: `draft` / `finalize` / `check` to chain fetch, validation, indexing and publishing
-- `scripts/check_report.py`: validates sections, tags, tables, source attribution, placeholders and size; supports `--all`, `--strict`
-- `scripts/update_index.py`: regenerates the Chinese and English index tables in reverse chronological order
+- `scripts/run_daily.py`: `draft` / `finalize` / `check` to chain fetch, validation and publishing
+- `scripts/check_report.py`: validates sections, tags, tables, source attribution, placeholders, month folders and size; supports `--all`, `--strict`
 - `templates/早报模板.md`: fixed section layout and writing rules
+
+Briefs are archived by release month: `FinancialEarlyNews/YYYY-M/金融早报-YYYYMMDD.md` (month not zero-padded, e.g. `2026-12`, `2027-1`).
 
 ## Disclaimer
 
