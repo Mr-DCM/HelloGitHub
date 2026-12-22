@@ -58,14 +58,26 @@ python3 scripts/run_daily.py finalize
 
 # 日常检查：严格校验全部早报
 python3 scripts/run_daily.py check
+
+# 4. 本地预览：构建离线 HTML 阅读站点（可加 --open 直接打开）
+python3 scripts/run_daily.py site --open
 ```
 
 - `scripts/fetch_market.py`：并发抓取并缓存到 `.cache/`，支持 `--date`、`--refresh`、`--max-age`、`--json`
-- `scripts/run_daily.py`：`draft` / `finalize` / `check`，一键串联采集、校验与发布
+- `scripts/run_daily.py`：`draft` / `finalize` / `check` / `site`，一键串联采集、校验、发布与预览
 - `scripts/check_report.py`：七大板块、标签、表格、来源标注、占位符、月份目录与体量校验，支持 `--all`、`--strict`
+- `scripts/build_site.py`：把 `FinancialEarlyNews/*/*.md` 渲染成离线 HTML 站点，产物在 `FinancialEarlyNews/_site/`（已 `.gitignore`，不入库）
 - `templates/早报模板.md`：固定板块与写作约束模板
 
 早报按发布月份归档：`FinancialEarlyNews/YYYY-M/金融早报-YYYYMMDD.md`（月份不补零，如 `2026-12`、`2027-1`）。
+
+### 本地预览
+
+```bash
+python3 scripts/build_site.py --open      # 或 python3 scripts/run_daily.py site --open
+```
+
+打开 `FinancialEarlyNews/_site/index.html`：按月份列出全部早报，支持关键字过滤；点进去是排版好的阅读页（表格、标签、上下期导航，自适应深色模式），**纯本地文件，不依赖网络或服务器**。`finalize` 推送后会自动重建一次站点。
 
 ## 免责声明
 

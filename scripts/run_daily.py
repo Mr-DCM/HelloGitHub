@@ -8,6 +8,8 @@
         严格校验（零 ERROR 零 WARN）→ commit → push
     python3 scripts/run_daily.py check
         严格校验全部早报（不写文件、不提交）
+    python3 scripts/run_daily.py site [--open]
+        构建本地离线预览站点 FinancialEarlyNews/_site/index.html
 
 早报按月份归档在 FinancialEarlyNews/YYYY-M/（如 2026-12、2027-1）。
 设计目标：每次出报只抓一次数据、只让模型补写分析段落，骨架中的指数/两融/
@@ -345,6 +347,14 @@ def cmd_check(_args):
     return run([sys.executable, "scripts/check_report.py", "--all", "--strict"]).returncode
 
 
+def cmd_site(args):
+    """构建本地离线预览站点（FinancialEarlyNews/_site/index.html）。"""
+    cmd = [sys.executable, "scripts/build_site.py"]
+    if getattr(args, "open", False):
+        cmd.append("--open")
+    return run(cmd).returncode
+
+
 def cmd_finalize(args):
     path = find_report(args.date)
     if not path:
@@ -357,7 +367,7 @@ def cmd_finalize(args):
         print("[abort] 校验未通过（需零 ERROR 零 WARN），已停止提交", file=sys.stderr)
         return 1
 
-    run(["git", "add", "-A"])
+    run(["git", "add", "--", os.path.relpath(path, ROOT)])
     if run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
         print("[finalize] 没有需要提交的改动")
     else:
@@ -371,12 +381,13 @@ def cmd_finalize(args):
             return 1
     if args.no_push:
         print("[finalize] 已跳过推送（--no-push）")
-        return 0
-    r4 = run(["git", "push", "origin", "HEAD:master"])
-    if r4.returncode != 0:
-        print("[abort] git push 失败", file=sys.stderr)
-        return 1
-    print("[finalize] 完成并已推送")
+    else:
+        r4 = run(["git", "push", "origin", "HEAD:master"])
+        if r4.returncode != 0:
+            print("[abort] git push 失败", file=sys.stderr)
+            return 1
+        print("[finalize] 完成并已推送")
+    run([sys.executable, "scripts/build_site.py"])
     return 0
 
 
@@ -401,6 +412,10 @@ def main(argv=None):
 
     p3 = sub.add_parser("check", help="严格校验全部早报")
     p3.set_defaults(func=cmd_check)
+
+    p4 = sub.add_parser("site", help="构建本地离线预览站点（HTML）")
+    p4.add_argument("--open", action="store_true", help="构建后用默认浏览器打开")
+    p4.set_defaults(func=cmd_site)
 
     args = ap.parse_args(argv)
     return args.func(args)
