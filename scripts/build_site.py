@@ -187,7 +187,7 @@ def md_to_html(md):
                    and not lines[j].strip().startswith(("#", "|", "> ", "- "))):
                 buf.append(lines[j].strip())
                 j += 1
-            out.append(f"<p>{inline('<br>'.join(buf))}</p>")
+            out.append("<p>" + "<br>".join(inline(x) for x in buf) + "</p>")
             i = j
             continue
         i += 1
