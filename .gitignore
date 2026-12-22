@@ -7,3 +7,6 @@ __pycache__/
 
 # 本地预览站点（由 scripts/build_site.py 生成）
 FinancialEarlyNews/_site/
+
+# IDE 分享临时打包产物
+.trae-html-share-packages/
