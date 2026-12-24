@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>金融早报</title>
+  <style>
+    :root {
+      --paper: #fffefa;
+      --bg: #f4f3ee;
+      --ink: #192e32;
+      --sub: #58696b;
+      --line: #dddeda;
+      --accent: #006855;
+      --wash: #e8f3ed;
+      color-scheme: light;
+    }
+    :root.dark {
+      --paper: #192325;
+      --bg: #11191b;
+      --ink: #e4ebe7;
+      --sub: #a8b9b9;
+      --line: #344245;
+      --accent: #80dabe;
+      --wash: #223b37;
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        16px/1.9 system-ui,
+        "PingFang SC",
+        sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      z-index: 3;
+    }
+    header div,
+    main {
+      width: min(1160px, 94%);
+      margin: auto;
+      display: flex;
+      gap: 12px;
+    }
+    header div {
+      height: 64px;
+      align-items: center;
+    }
+    a,
+    button {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button,
+    input {
+      font: inherit;
+      font-size: 14px;
+      background: transparent;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 12px;
+    }
+    button:hover,
+    a:hover,
+    nav a[aria-current] {
+      background: var(--wash);
+      color: var(--accent);
+    }
+    .brand {
+      margin-right: auto;
+      font: bold 21px serif;
+      letter-spacing: 2px;
+    }
+    .brand:before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 18px;
+      background: var(--accent);
+      margin-right: 10px;
+      box-shadow: 5px -4px #bc9354;
+    }
+    #bar {
+      display: block;
+      height: 2px;
+      background: var(--accent);
+      width: 0;
+    }
+    main {
+      align-items: start;
+      gap: 34px;
+      padding: 30px 0 72px;
+    }
+    aside {
+      position: sticky;
+      top: 92px;
+      width: 260px;
+      flex: none;
+      max-height: calc(100dvh - 112px);
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+    small,
+    time {
+      color: var(--sub);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+    nav a {
+      display: block;
+      padding: 7px 10px;
+      font-size: 15px;
+      line-height: 1.55;
+      border-left: 3px solid transparent;
+      font-weight: 600;
+    }
+    nav a.minor {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--sub);
+      padding: 5px 10px;
+    }
+    nav a[aria-current] {
+      border-color: var(--accent);
+    }
+    article {
+      min-width: 0;
+      flex: 1;
+      background: var(--paper);
+      padding: clamp(20px, 4vw, 60px);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--ink);
+      overflow-wrap: anywhere;
+    }
+    h1,
+    h2 {
+      font-family: "Songti SC", serif;
+      line-height: 1.4;
+    }
+    h1 {
+      font-size: clamp(27px, 3vw, 40px);
+      margin: 8px 0 20px;
+    }
+    h2,
+    h3 {
+      scroll-margin-top: 84px;
+    }
+    h2 {
+      margin: 54px 0 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 20px;
+      font-size: 24px;
+    }
+    h3 {
+      color: var(--accent);
+      margin: 30px 0 10px;
+      font-size: 18px;
+    }
+    blockquote {
+      margin: 0;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    blockquote + p {
+      padding: 18px;
+      background: var(--wash);
+      border-left: 3px solid var(--accent);
+    }
+    ul {
+      padding-left: 1.3em;
+    }
+    li {
+      margin: 14px 0;
+    }
+    li::marker {
+      color: var(--sub);
+    }
+    .table-wrap {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      min-width: 6em;
+    }
+    th,
+    td:first-child {
+      white-space: nowrap;
+    }
+    th,
+    tr:hover {
+      background: var(--wash);
+    }
+    .tag {
+      color: var(--accent);
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 44px;
+      color: var(--accent);
+      font-size: 14px;
+    }
+    dialog {
+      background: var(--paper);
+      color: inherit;
+      border: none;
+      border-radius: 12px;
+      width: min(540px, 94%);
+      padding: 24px;
+      max-height: 82dvh;
+    }
+    dialog::backdrop {
+      background: #06191c80;
+    }
+    dialog button {
+      float: right;
+    }
+    input {
+      width: 100%;
+      margin-top: 18px;
+    }
+    #list a {
+      display: block;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    #list small {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #menu {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      #menu {
+        display: block;
+      }
+      aside {
+        display: none;
+      }
+      aside.open {
+        display: block;
+        position: fixed;
+        inset: 67px auto 0 0;
+        background: var(--paper);
+        padding: 18px;
+        width: min(340px, 88vw);
+        max-height: none;
+        box-shadow: 0 0 0 100vw #0005;
+        z-index: 2;
+      }
+      main {
+        width: 100%;
+        padding: 0;
+        display: block;
+      }
+      article {
+        border: 0;
+        padding: 24px 18px;
+      }
+      header div {
+        gap: 6px;
+      }
+      .brand {
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+      button {
+        padding: 6px 8px;
+      }
+      nav a.minor {
+        padding: 10px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <a class="brand" href="./index.html">金融早报</a
+      ><button id="menu" aria-expanded="false">目录</button
+      ><button id="historyBtn">往期</button><button id="theme">夜间</button>
+    </div>
+    <i id="bar"></i>
+  </header>
+  <main>
+    <aside>
+      <small>本期目录</small>
+      <nav></nav>
+    </aside>
+    <article></article>
+  </main>
+  <dialog>
+    <button id="closeBtn">关闭</button><b>早报归档</b
+    ><input
+      type="search"
+      placeholder="搜索日期或摘要"
+      aria-label="搜索日期或摘要"
+    />
+    <div id="list"></div>
+  </dialog>
+  <script>
+    const notes = INDEX_DATA,
+      dates = Object.keys(notes).sort().reverse(),
+      archive = {},
+      $ = (s) => document.querySelector(s),
+      article = $("article"),
+      nav = $("nav"),
+      dialog = $("dialog");
+    function skin(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      $("#theme").textContent = dark ? "日间" : "夜间";
+    }
+    skin(
+      (localStorage.skin ||
+        (matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light")) === "dark",
+    );
+    $("#theme").onclick = () => {
+      skin(!document.documentElement.classList.contains("dark"));
+      localStorage.skin = document.documentElement.className || "light";
+    };
+    function drawer(open) {
+      $("aside").classList.toggle("open", open);
+      $("#menu").setAttribute("aria-expanded", open);
+    }
+    $("#menu").onclick = () => drawer(!$("aside").classList.contains("open"));
+    article.onclick = () => drawer(false);
+    document.onkeydown = (e) => {
+      if (e.key === "Escape") drawer(false);
+    };
+    function label(d) {
+      return `${d.slice(0, 4)}年${d.slice(4, 6)}月${d.slice(6)}日`;
+    }
+    function search() {
+      let month = "",
+        list = $("#list");
+      list.replaceChildren();
+      for (const d of dates) {
+        if (!(d + label(d) + notes[d]).includes($("input").value.trim()))
+          continue;
+        if (month !== d.slice(0, 6)) {
+          month = d.slice(0, 6);
+          const title = document.createElement("h3");
+          title.textContent = label(d).slice(0, 8);
+          list.append(title);
+        }
+        const a = document.createElement("a");
+        a.href = "#" + d;
+        a.textContent = label(d);
+        const note = document.createElement("small");
+        note.textContent = notes[d];
+        a.append(note);
+        a.onclick = () => dialog.close();
+        list.append(a);
+      }
+      if (!list.children.length) list.textContent = "没有匹配的早报";
+    }
+    $("#historyBtn").onclick = () => {
+      drawer(false);
+      search();
+      dialog.showModal();
+      $("input").focus();
+    };
+    $("#closeBtn").onclick = () => dialog.close();
+    $("input").oninput = search;
+    let headings = [],
+      current = "",
+      active;
+    function progress() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $("#bar").style.width = (max ? (scrollY / max) * 100 : 0) + "%";
+      const i =
+        max && scrollY >= max - 1
+          ? headings.length - 1
+          : headings.findLastIndex((h) => h.getBoundingClientRect().top <= 96);
+      const link = nav.children[i + 1];
+      if (link === active) return;
+      active?.removeAttribute("aria-current");
+      active = link;
+      link?.setAttribute("aria-current", "location");
+      if (link) {
+        const box = link.getBoundingClientRect();
+        if (box.bottom > innerHeight - 24 || box.top < 90)
+          $("aside").scrollTop = link.offsetTop - innerHeight / 3;
+      }
+    }
+    onscroll = progress;
+    onresize = progress;
+    function route() {
+      const [key, section] = location.hash.slice(1).split("/"),
+        d = dates.includes(key) ? key : dates[0],
+        m = d.slice(0, 6),
+        i = dates.indexOf(d);
+      drawer(false);
+      if (!archive[m]) {
+        article.textContent = "正在载入早报…";
+        const s = document.createElement("script");
+        s.src = `reports/${m}.js?v=${dates.find((x) => x.startsWith(m))}`;
+        s.onload = route;
+        s.onerror = () => {
+          article.textContent = "本月早报加载失败，请刷新重试";
+        };
+        document.head.append(s);
+        return;
+      }
+      if (current !== d) {
+        current = d;
+        document.title = label(d) + " · 金融早报";
+        article.innerHTML =
+          `<time>${label(d)}　 /　 A 股盘前</time>` +
+          archive[m][d] +
+          `<footer>${dates[i + 1] ? `<a href="#${dates[i + 1]}">← 上一期</a>` : ""}<a href="#${d}">回到开头</a>${i ? `<a href="#${dates[i - 1]}">下一期 →</a>` : ""}</footer>`;
+        article.querySelector("h1").textContent = "金融早报";
+        headings = [...article.querySelectorAll("h2,h3")];
+        nav.innerHTML = `<a href="#${d}">本期概览</a>`;
+        headings.forEach((h, n) => {
+          const a = document.createElement("a");
+          a.href = `#${d}/${n}`;
+          a.textContent = h.textContent.replace(/（.*?）/g, "");
+          if (h.tagName === "H3") a.className = "minor";
+          nav.append(a);
+        });
+      }
+      if (headings[section] instanceof HTMLElement)
+        headings[section].scrollIntoView();
+      else scrollTo(0, 0);
+      progress();
+    }
+    nav.onclick = (e) => {
+      drawer(false);
+      if (e.target.hash === location.hash) route();
+    };
+    onhashchange = route;
+    route();
+  </script>
+</html>
