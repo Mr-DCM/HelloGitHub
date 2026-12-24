@@ -297,6 +297,105 @@
         font-size: 21px;
       }
     }
+    [hidden],
+    body:has(#cover:not([hidden])) :is(#menu, #bar) {
+      display: none !important;
+    }
+    #cover {
+      width: min(1160px, 94%);
+      margin: 32px auto 80px;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      isolation: isolate;
+    }
+    .hero svg {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 62%;
+      z-index: -1;
+      color: #154f51;
+    }
+    .dark .hero svg {
+      color: #619c99;
+    }
+    .lead {
+      padding: 5%;
+      width: 54%;
+      background: linear-gradient(90deg, var(--paper) 82%, transparent);
+    }
+    .lead time {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lead h1 {
+      font-size: clamp(36px, 5vw, 62px);
+      letter-spacing: 0.08em;
+    }
+    .lead p {
+      color: var(--sub);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0 10% 28px 0;
+    }
+    #read {
+      display: inline-block;
+      padding: 10px 24px;
+      background: var(--accent);
+      color: var(--paper);
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #read:hover {
+      opacity: 0.85;
+    }
+    #recent a {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 17px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    #recent span {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      color: var(--sub);
+      flex: 1;
+    }
+    #recent b {
+      flex: none;
+    }
+    @media (max-width: 760px) {
+      #cover {
+        margin-top: 16px;
+      }
+      .lead {
+        width: 100%;
+        padding: 24px 22px 46%;
+        background: none;
+      }
+      .hero svg {
+        width: 100%;
+      }
+      .lead p {
+        margin-right: 0;
+      }
+      #recent a {
+        display: block;
+      }
+      #recent span {
+        display: block;
+        font-size: 14px;
+      }
+    }
   </style>
   <header>
     <div>
@@ -306,7 +405,78 @@
     </div>
     <i id="bar"></i>
   </header>
-  <main>
+  <section id="cover">
+    <div class="hero">
+      <svg viewBox="0 0 720 350" aria-hidden="true">
+        <defs>
+          <pattern
+            id="glass"
+            width="9"
+            height="10"
+            patternUnits="userSpaceOnUse"
+          >
+            <path stroke="#f9ce8a" stroke-width="2" d="M2 3h4" />
+          </pattern>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#ffc574" />
+            <stop offset="1" stop-color="#e48147" />
+          </linearGradient>
+          <g id="city" fill="currentColor">
+            <path
+              opacity=".23"
+              d="M0 290v-49h130v-40h30v24h36v-68h24v47h44v-23h44v48h24v-79h37v66h51v-46h64v24h95v-65h32v72h39v-40h45v44h25v85Z"
+            />
+            <path
+              opacity=".62"
+              d="M110 290v-37h90v-40h35v51h64v-74h21v-33h7v33h15v53h34V105l46-20v205zm442 0V157l43 21v71h32V112h38v178Z"
+            />
+            <path d="M253 290l24-166 5-70 5 70 24 166h-8l-21-112-21 112Z" />
+            <circle cx="282" cy="132" r="12" />
+            <circle cx="282" cy="208" r="26" />
+            <path
+              d="M442 290V107l9-62 49 9-7 53 10 183Z M461 59l-5 36h26l5-31Z"
+              fill-rule="evenodd"
+            />
+            <path
+              d="M515 290V157h9v-26h8v-24h5V79h3v28h6v24h7v26h9v133ZM0 290v-12h156v-20h52v-22h41v32h76v-45h42v38h40v-60h35v89zm555 0v-68h60v30h53v-63h52v101Z"
+            />
+            <path
+              fill="url(#glass)"
+              opacity=".68"
+              d="M450 116h25v149h-25zm76 50h23v109h-23zm-195 63h30v49h-30zm344-30h36v77h-36zm-107 30h39v50h-39z"
+            />
+          </g>
+        </defs>
+        <circle fill="url(#sun)" cx="391" cy="160" r="102" />
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          d="M190 97q10-2 15 5 5-9 15-9m5-15q7-1 11 4 3-6 11-7m327 7q11-3 17 4 5-9 15-9"
+        />
+        <use href="#city" />
+        <use
+          href="#city"
+          transform="translate(0 365.4) scale(1 -.26)"
+          opacity=".19"
+        />
+        <path
+          stroke="#e6af68"
+          stroke-width="3"
+          d="M244 300h211m-143 9h82m-45 10h82m-102 9h38"
+        />
+      </svg>
+      <div class="lead">
+        <time></time>
+        <h1>金融早报</h1>
+        <p></p>
+        <a id="read">阅读最新一期 →</a>
+      </div>
+    </div>
+    <h2>近期早报</h2>
+    <div id="recent"></div>
+  </section>
+  <main hidden>
     <aside>
       <small>本期目录</small>
       <nav></nav>
@@ -356,6 +526,17 @@
     function label(d) {
       return `${d.slice(0, 4)}年${d.slice(4, 6)}月${d.slice(6)}日`;
     }
+    const latest = dates[0];
+    $(".lead time").textContent = "最新一期　/　" + label(latest);
+    $(".lead p").textContent = notes[latest];
+    $("#read").href = "#" + latest;
+    for (const date of dates.slice(1, 6)) {
+      const link = document.createElement("a");
+      link.href = "#" + date;
+      link.innerHTML = `<b>${label(date)}</b><span></span>`;
+      link.lastChild.textContent = notes[date];
+      $("#recent").append(link);
+    }
     function search() {
       let month = "",
         list = $("#list");
@@ -392,6 +573,7 @@
       current = "",
       active;
     function progress() {
+      if ($("main").hidden) return;
       const max = document.documentElement.scrollHeight - innerHeight;
       $("#bar").style.width = (max ? (scrollY / max) * 100 : 0) + "%";
       const i =
@@ -417,7 +599,18 @@
         m = d.slice(0, 6),
         i = dates.indexOf(d);
       drawer(false);
+      const home = !dates.includes(key);
+      $("#cover").hidden = !home;
+      $("main").hidden = home;
+      if (home) {
+        document.title = "金融早报";
+        scrollTo(0, 0);
+        return;
+      }
+      document.title = label(d) + " · 金融早报";
       if (!archive[m]) {
+        current = "";
+        nav.replaceChildren();
         article.textContent = "正在载入早报…";
         const s = document.createElement("script");
         s.src = `reports/${m}.js?v=${dates.find((x) => x.startsWith(m))}`;
