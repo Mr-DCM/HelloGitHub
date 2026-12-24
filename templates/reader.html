@@ -1,0 +1,45 @@
+<style>
+:root{--bg:#f5f5f0;--fg:#142f35;--line:#d9e0dc;--muted:#53686c;--accent:#006b63;--code:#edf4f1;--gold:#ffd184;color-scheme:light}
+:root[data-theme=dark]{--bg:#0d161b;--card:#142229;--fg:#e6efee;--line:#304249;--accent:#7dddc9;--muted:#a5babc;--code:#20333a;color-scheme:dark}
+body{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.top{padding:12px max(18px,calc(50% - 500px));height:68px}
+.top .brand{font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand:before{content:'';width:32px;height:32px;background:var(--accent);clip-path:polygon(0 100%,0 50%,24% 36%,24% 100%,38% 100%,38% 28%,62% 14%,62% 100%,76% 100%,76% 10%,100% 0,100% 100%)}
+button,select{cursor:pointer;color:var(--fg);background:var(--code);border:1px solid var(--line);border-radius:8px;font:inherit;padding:8px 12px;min-height:40px}
+button:hover,select:hover{border-color:var(--accent)}button svg{vertical-align:middle;margin-right:6px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{padding-top:30px}.cover{position:relative;isolation:isolate;background:linear-gradient(115deg,#0c2931 22%,#155153 75%,#367370);color:white;padding:34px 42px;border-radius:16px;overflow:hidden}
+.cover svg{position:absolute;bottom:0;right:0;width:41%;z-index:-1}.cover small{color:#bce4db;letter-spacing:1px}.cover h1{font:700 clamp(32px,4vw,46px)/1.3 'Songti SC','Noto Serif CJK SC',serif;letter-spacing:.06em;margin:12px 0}.cover p{max-width:61%;font-size:14px;color:#e3f2f1;line-height:1.9}.cover b{color:var(--gold)}.cover a{display:inline-block;color:#152e32;background:var(--gold);border-radius:7px;padding:9px 19px;text-decoration:none;font-weight:bold;margin-top:12px}.cover a:hover{background:#ffe1ab}
+.idx-head{margin:30px 0 0;align-items:center}.idx-head h2{border:none;margin:0;padding:0;font-size:22px}.idx-head .sub{display:none}#filter{max-width:340px;margin:0;padding:11px 16px;font-size:16px}
+.month{font:bold 14px/2 monospace;color:var(--accent)}.item{position:relative;margin:0;border-radius:0;border-width:0 0 1px;padding:19px 54px 19px 22px;display:grid;grid-template-columns:225px 1fr;align-items:center;gap:20px}.month+.item{border-radius:10px 10px 0 0}.item:after{content:'→';position:absolute;right:22px;color:var(--accent);font-size:20px}.item:hover{background:var(--code)}.item .note{margin:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px}.item .mood{color:var(--accent);background:var(--code);border:none}.item .mood[data-tone=冷]{background:#ffe8d4;color:#883b08}.item .mood[data-tone=暖]{background:#ffdedf;color:#8e2835}
+.card{font-size:16px;line-height:1.95;padding:clamp(16px,4vw,48px)}.card h2{scroll-margin-top:90px;font-size:22px}.card h3{font-size:18px}.card li{margin:14px 0}.card td{min-width:90px}.card td:first-child{font-weight:600}.card tr:hover{background:var(--code)}.top select{max-width:28vw}.nav{flex-wrap:wrap}progress{position:absolute;bottom:-2px;left:0;width:100%;height:3px;border:0;appearance:none;background:transparent;accent-color:var(--accent)}progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:var(--accent)}
+@media(max-width:760px){.wrap{padding:16px 12px 40px}.cover{padding:24px}.cover p{max-width:none}.cover svg{width:50%;bottom:-8%}.cover{background:#10393e}.cover svg{opacity:.28}.item{display:block;padding:16px 40px 16px 15px}.item:after{top:13px;right:14px}.item .note{margin-top:6px}.idx-head{margin-top:22px}#filter{max-width:none}.top{gap:8px;padding:10px 12px}.top .brand{font-size:16px;gap:6px}.brand:before{width:22px;height:22px}.top:has(select) .btn{display:none}.top select{max-width:24vw}button,select{padding:7px}.card h1{font-size:20px}.card h2{font-size:19px}.nav a{padding:6px}.nav{gap:4px;font-size:12px}}
+</style>
+<script>
+const root=document.documentElement;
+let theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+try{theme=localStorage.getItem('morning-theme')||theme}catch{}
+root.dataset.theme=theme;
+addEventListener('DOMContentLoaded',()=>{
+ const bar=document.querySelector('.top'),toggle=document.createElement('button');
+ function paint(){
+ const dark=root.dataset.theme==='dark';
+ toggle.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M21 14A9 9 0 0110 3a9 9 0 1011 11Z"/>')+'</svg>'+(dark?'白天':'夜晚');
+ toggle.title='切换至'+toggle.textContent+'模式';
+ }
+ toggle.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';paint();try{localStorage.setItem('morning-theme',root.dataset.theme)}catch{}};
+ bar.append(toggle);paint();
+ const cover=document.querySelector('.cover');
+ if(cover){
+ document.querySelector('.idx-head').append(document.querySelector('#filter'));
+ document.querySelectorAll('.mood').forEach(m=>m.dataset.tone=/谨慎|悲观/.test(m.textContent)?'冷':/乐观/.test(m.textContent)?'暖':'平');
+ cover.insertAdjacentHTML('beforeend',`<svg aria-hidden="true" viewBox="0 0 420 330"><defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdd9d"/><stop offset="1" stop-color="#ffaf65" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="#a8d5ba" opacity=".3">${[104,129,154,179].map(r=>`<circle cx="251" cy="190" r="${r}"/>`).join('')}</g><circle cx="251" cy="190" r="87" fill="url(#sun)"/><path fill="#24615e" d="M0 310L80 249H101V212H133V233H162V179H175V165H193V244H225V204H245V237H289V186H315V210H337V156H369V186H420V330H0Z"/><path fill="#10383e" d="M0 330L97 285H127V248H153V276H190V221H211V262H237L265 87L293 262H310V236H335V268H358V208L391 192V260H420V330Z"/><g stroke="#dfd49e" fill="none"><path d="M265 56V104L242 258M358 208L391 192V260M0 319H420M70 310H381"/><path d="M99 294H420M155 301H420M221 325H420" opacity=".4"/></g></svg>`);return;
+ }
+ const select=document.createElement('select'),progress=document.createElement('progress');
+ select.setAttribute('aria-label','跳转章节');progress.setAttribute('aria-label','阅读进度');select.add(new Option('章节',''));
+ document.querySelectorAll('.card h2').forEach((h,i)=>{h.id='section-'+i;select.add(new Option(h.textContent,h.id))});
+ select.onchange=()=>{if(select.value)location.hash=select.value;select.selectedIndex=0};
+ bar.insertBefore(select,toggle);bar.append(progress);
+ const update=()=>progress.value=scrollY/Math.max(1,root.scrollHeight-innerHeight);addEventListener('scroll',update,{passive:true});update();
+});
+</script>

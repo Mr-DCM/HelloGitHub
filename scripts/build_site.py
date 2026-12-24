@@ -27,7 +27,7 @@ WEEK = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 CSS = """
 :root{--bg:#f4f5f7;--card:#fff;--fg:#1f2328;--muted:#6b7280;--line:#e5e7eb;
 --accent:#b42318;--up:#0a7d5a;--down:#c0392b;--code:#f3f4f6}
-@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1c1f24;--fg:#e6e8eb;
+@media screen{:root[data-theme=dark]{--bg:#14161a;--card:#1c1f24;--fg:#e6e8eb;
 --muted:#9aa3ad;--line:#2c3138;--accent:#ff6b5e;--up:#35c48c;--down:#ff7b6b;--code:#23272d}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
@@ -67,8 +67,8 @@ tbody tr:nth-child(even){background:color-mix(in srgb,var(--code) 55%,transparen
 .tag{padding:0 4px;border-radius:4px;font-size:.92em}
 .tag-missing{background:#fee2e2;color:#b42318}
 .tag-stale{background:#fef3c7;color:#92400e}
-@media (prefers-color-scheme:dark){.tag-missing{background:#4a1d1d;color:#ffb4ab}
-.tag-stale{background:#463611;color:#ffd68a}}
+[data-theme=dark] .tag-missing{background:#4a1d1d;color:#ffb4ab}
+[data-theme=dark] .tag-stale{background:#463611;color:#ffd68a}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:13px}
 .nav a{text-decoration:none;color:var(--muted);border:1px solid var(--line);
 border-radius:6px;padding:6px 12px}
@@ -242,11 +242,15 @@ def weekday(date):
         return ""
 
 
+with open(os.path.join(ROOT, 'templates', 'reader.html'), encoding='utf-8') as template:
+    READER = template.read()
+
+
 def page(title, body, css=CSS):
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n"
             "<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
-            f"<title>{html.escape(title)}</title>\n<style>{css}</style>\n</head>\n"
+            f"<title>{html.escape(title)}</title>\n<style>{css}</style>{READER}\n</head>\n"
             f"<body>\n{body}\n</body>\n</html>\n")
 
 
@@ -261,7 +265,7 @@ def build_report_html(item, prev_item, next_item):
     nav.append(f'<a href="{next_item["date"]}.html">下一期 {next_item["date"]} →</a>'
                if next_item else '<span></span>')
     nav.append("</div>")
-    body = ("<div class=\"top\"><span class=\"brand\">FinancialEarlyNews</span>"
+    body = ("<div class=\"top\"><a class=\"brand\" href=\"../index.html\">A股金融早报</a>"
             f"<span class=\"spacer\"></span><a class=\"btn\" href=\"../index.html\">目录</a></div>\n"
             f"<div class=\"wrap\"><div class=\"card\">{body_html}</div>{''.join(nav)}</div>")
     return page(item["title"] or item["name"], body)
@@ -271,6 +275,11 @@ def build_index(items):
     groups = {}
     for it in items:
         groups.setdefault(it["ym"], []).append(it)
+    latest = items[0]
+    cover = (f'<section class="cover"><small>最新一期　 /　 {latest["date_cn"]}　{weekday(latest["date"])}</small>'
+             '<h1>A股金融早报</h1>'
+             f'<p><b>市场情绪 · {html.escape(latest["mood"] or "未标注")}</b>　{html.escape(latest["note"])}</p>'
+             f'<a href="reports/{latest["date"]}.html">阅读本期　 →</a></section>')
     parts = []
     for ym in sorted(groups, reverse=True):
         parts.append(f'<div class="month">{ym}</div>')
@@ -279,15 +288,15 @@ def build_index(items):
             mood = f'<span class="mood">{html.escape(it["mood"])}</span>' if it["mood"] else ""
             parts.append(
                 f'<a class="item" href="reports/{it["date"]}.html" '
-                f'data-k="{html.escape(it["date"] + " " + it["title"] + " " + it["note"])}">'
+                f'data-k="{html.escape(it["date"] + " " + it["title"] + " " + it["mood"] + " " + it["note"])}">'
                 f'<div class="row"><span class="dt">{it["date_cn"]} {wd}</span>{mood}</div>'
                 f'<div class="note">{html.escape(it["note"])}</div></a>')
-    body = ("<div class=\"top\"><span class=\"brand\">FinancialEarlyNews · A股金融早报</span>"
+    body = ("<div class=\"top\"><span class=\"brand\">A股金融早报</span>"
             "<span class=\"spacer\"></span><span style=\"color:var(--muted)\">"
             f"共 {len(items)} 期</span></div>\n"
-            "<div class=\"wrap\"><div class=\"idx-head\"><h1>早报目录</h1>"
+            "<div class=\"wrap\">" + cover + "<div class=\"idx-head\"><h2>全部早报</h2>"
             "<span class=\"sub\">点击条目进入阅读页，支持关键字过滤</span></div>"
-            "<input id=\"filter\" placeholder=\"输入日期、题材关键字，如 连板 / 网络安全 / 20261222\">"
+            "<input type=\"search\" aria-label=\"搜索早报\" id=\"filter\" placeholder=\"搜索日期、摘要或市场情绪\">"
             f"<div id=\"list\">{''.join(parts)}</div>"
             "<div class=\"empty\" id=\"empty\" style=\"display:none\">没有匹配的早报</div></div>\n"
             "<script>\n"
