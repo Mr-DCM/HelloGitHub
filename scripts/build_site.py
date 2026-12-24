@@ -118,7 +118,7 @@ def is_sep_row(cells):
 
 def render_table(lines):
     rows = [split_row(ln) for ln in lines]
-    body = rows[1:] if len(rows) > 1 and is_sep_row(rows[1]) else rows
+    body = rows[:1] + rows[2:] if len(rows) > 1 and is_sep_row(rows[1]) else rows
     if not body:
         return ""
     head, rest = body[0], body[1:]
@@ -320,13 +320,25 @@ def build():
     if os.path.isdir(SITE_DIR):
         shutil.rmtree(SITE_DIR)
     os.makedirs(reports_dir, exist_ok=True)
-    for idx, it in enumerate(items):
-        prev_item = items[idx + 1] if idx + 1 < len(items) else None
-        next_item = items[idx - 1] if idx > 0 else None
-        out = os.path.join(reports_dir, f'{it["date"]}.html')
-        open(out, "w", encoding="utf-8").write(build_report_html(it, prev_item, next_item))
-    index = os.path.join(SITE_DIR, "index.html")
-    open(index, "w", encoding="utf-8").write(build_index(items))
+    import json
+    from pathlib import Path
+    months, issues = {}, {}
+    for item in items:
+        date = item['date']
+        if not re.fullmatch(r'\d{8}', date) or date in issues:
+            raise ValueError(item['path'])
+        mood = item['mood'].split('（')[0]
+        note = item['note']
+        if not any(s.startswith('原因：') for s in item['md'].splitlines()):
+            line = next((s for s in item['md'].splitlines() if '趋势：' in s), '')
+            note = line.partition('趋势：')[2].replace('**', '').split('（来源')[0] or note
+        issues[date] = dict(day=weekday(date), mood=mood, note=note)
+        months.setdefault(date[:6], {})[date] = md_to_html(item['md'])
+    for month, data in months.items():
+        Path(reports_dir, month + '.js').write_text(f'archive[{month}]={json.dumps(data, ensure_ascii=False)};', encoding='utf-8')
+    index = os.path.join(SITE_DIR, 'index.html')
+    template = Path(ROOT, 'templates/reader.html').read_text(encoding='utf-8')
+    Path(index).write_text(template.replace('INDEX_DATA', json.dumps(issues).replace('<', r'\u003c')), encoding='utf-8')
     print(f"[site] 已生成 {len(items)} 份早报页面：{os.path.relpath(index, ROOT)}")
     for it in items:
         print(f"  - {it['date']}  {it['title']}  ({it['bytes']} 字节)")
