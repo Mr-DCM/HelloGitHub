@@ -118,16 +118,26 @@ def is_sep_row(cells):
 
 def render_table(lines):
     rows = [split_row(ln) for ln in lines]
-    body = rows[1:] if len(rows) > 1 and is_sep_row(rows[1]) else rows
-    if not body:
-        return ""
-    head, rest = body[0], body[1:]
+    head = rows[0]
+    rest = rows[2:] if len(rows) > 1 and is_sep_row(rows[1]) else rows[1:]
+    if any(len(row) != len(head) for row in rest):
+        raise ValueError(f'表格列数不一致：{head}')
+    styles = []
+    for i, title in enumerate(head):
+        values = [row[i].replace('**', '').strip() for row in rest]
+        data = [v for v in values if v not in ('', '-', '—', '[数据缺失]')]
+        numeric = data and all(re.fullmatch(r'[+−-]?[\d,.]+(?:%|亿|万|元|亿元|点|倍|家|手|股|万亿|万亿元)?起?', v) for v in data)
+        longest = max(map(len, [title] + values))
+        styles.append('number' if numeric else 'brief' if longest <= 6 else 'detail' if longest > 18 else 'text')
     out = ['<div class="table-wrap"><table><thead><tr>']
-    out += [f"<th>{inline(c)}</th>" for c in head]
-    out.append("</tr></thead><tbody>")
-    for r in rest:
-        r = (r + [""] * len(head))[: len(head)]
-        out.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>")
+    out += [f'<th scope="col" class="{style}">{inline(c)}</th>' for style, c in zip(styles, head)]
+    out.append('</tr></thead><tbody>')
+    for row in rest:
+        out.append('<tr>')
+        for style, value in zip(styles, row):
+            content = re.sub(r'（\d{6}）|[+−-]?\d+(?:,\d{3})*(?:\.\d+)?(?:%|万亿元|亿元|亿份|万元|万股|元|点|倍|家)|\d{1,2}-\d{1,2}', r'<span class="unit">\g<0></span>', inline(value))
+            out.append(f'<td class="{style}">{content}</td>')
+        out.append('</tr>')
     out.append("</tbody></table></div>")
     return "".join(out)
 
@@ -320,13 +330,25 @@ def build():
     if os.path.isdir(SITE_DIR):
         shutil.rmtree(SITE_DIR)
     os.makedirs(reports_dir, exist_ok=True)
-    for idx, it in enumerate(items):
-        prev_item = items[idx + 1] if idx + 1 < len(items) else None
-        next_item = items[idx - 1] if idx > 0 else None
-        out = os.path.join(reports_dir, f'{it["date"]}.html')
-        open(out, "w", encoding="utf-8").write(build_report_html(it, prev_item, next_item))
-    index = os.path.join(SITE_DIR, "index.html")
-    open(index, "w", encoding="utf-8").write(build_index(items))
+    import json
+    from pathlib import Path
+    months, issues = {}, {}
+    for item in items:
+        date = item['date']
+        if not re.fullmatch(r'\d{8}', date) or date in issues:
+            raise ValueError(item['path'])
+        mood = item['mood'].split('（')[0]
+        note = item['note']
+        if not any(s.startswith('原因：') for s in item['md'].splitlines()):
+            line = next((s for s in item['md'].splitlines() if '趋势：' in s), '')
+            note = line.partition('趋势：')[2].replace('**', '').split('（来源')[0] or note
+        issues[date] = dict(day=weekday(date), mood=mood, note=note)
+        months.setdefault(date[:6], {})[date] = md_to_html(item['md'])
+    for month, data in months.items():
+        Path(reports_dir, month + '.js').write_text(f'archive[{month}]={json.dumps(data, ensure_ascii=False)};', encoding='utf-8')
+    index = os.path.join(SITE_DIR, 'index.html')
+    template = Path(ROOT, 'templates/reader.html').read_text(encoding='utf-8')
+    Path(index).write_text(template.replace('INDEX_DATA', json.dumps(issues).replace('<', r'\u003c')), encoding='utf-8')
     print(f"[site] 已生成 {len(items)} 份早报页面：{os.path.relpath(index, ROOT)}")
     for it in items:
         print(f"  - {it['date']}  {it['title']}  ({it['bytes']} 字节)")

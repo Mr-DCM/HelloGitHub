@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>金融早报</title>
+  <style>
+    :root {
+      --bg: #f5f4ef;
+      --paper: #fffefa;
+      --ink: #162f32;
+      --sub: #526665;
+      --line: #dce2dd;
+      --green: #006654;
+      --wash: #eaf2ef;
+      --gold: #89570a;
+      --red: #b63837;
+      --blue: #45648c;
+      color-scheme: light;
+    }
+    .dark {
+      --bg: #10191d;
+      --paper: #182429;
+      --ink: #edf1e9;
+      --sub: #aec1c2;
+      --line: #334448;
+      --green: #75dac0;
+      --wash: #233839;
+      --gold: #ffd187;
+      --red: #ff9994;
+      --blue: #a3bfff;
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0;
+      font:
+        16px/1.8 system-ui,
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    a,
+    button {
+      cursor: pointer;
+      color: inherit;
+      text-decoration: none;
+    }
+    button,
+    input {
+      font: inherit;
+      font-size: 14px;
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      color: inherit;
+    }
+    a:hover,
+    button:hover {
+      color: var(--green);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    header div,
+    section {
+      width: min(1160px, 94%);
+      margin: auto;
+    }
+    header div,
+    .row,
+    footer {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header div {
+      height: 66px;
+      font-size: 14px;
+    }
+    .brand {
+      margin-right: auto;
+      font: bold 21px serif;
+      letter-spacing: 2px;
+    }
+    .brand:before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 18px;
+      background: var(--green);
+      box-shadow: 5px -4px #c59448;
+      margin-right: 12px;
+    }
+    #bar {
+      display: block;
+      background: var(--green);
+      height: 2px;
+      width: 0;
+    }
+    #theme {
+      position: relative;
+      display: flex;
+      gap: 16px;
+      padding: 9px;
+      border-radius: 30px;
+      background: var(--bg);
+      color: var(--sub);
+    }
+    #theme:before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: 0 1px 5px #13212426;
+      transition: transform 0.22s;
+    }
+    #theme svg {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+    html:not(.dark) #theme svg:first-child {
+      color: #bf7003;
+    }
+    .dark #theme:before {
+      transform: translateX(34px);
+      background: #40566c;
+    }
+    .dark #theme svg:last-child {
+      color: #ffe2af;
+      fill: currentColor;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #theme:before {
+        transition: none;
+      }
+    }
+    section {
+      padding: 28px 0 80px;
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .hero svg {
+      width: 60%;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      color: #174e52;
+      z-index: -1;
+    }
+    .dark .hero svg {
+      color: #73aca9;
+    }
+    .lead {
+      width: 54%;
+      padding: 5%;
+      background: linear-gradient(90deg, var(--paper) 83%, transparent);
+    }
+    h1,
+    h2 {
+      font-family: "Songti SC", serif;
+      line-height: 1.4;
+    }
+    h1 {
+      font-size: 38px;
+      margin: 12px 0;
+    }
+    .lead h1 {
+      font-size: clamp(36px, 5vw, 60px);
+      letter-spacing: 0.1em;
+    }
+    .lead p {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--sub);
+      margin: 0 8% 24px 0;
+    }
+    #read {
+      display: inline-block;
+      background: var(--green);
+      color: var(--paper);
+      padding: 10px 22px;
+      border-radius: 7px;
+    }
+    time,
+    small {
+      font-size: 14px;
+      color: var(--sub);
+    }
+    .badge {
+      font: 600 13px/1.8 system-ui;
+      display: inline-block;
+      padding: 2px 11px;
+      border-radius: 30px;
+      color: var(--tone);
+      background: color-mix(in srgb, var(--tone) 11%, transparent);
+      white-space: nowrap;
+    }
+    .badge:before {
+      content: "•";
+      margin-right: 5px;
+    }
+    #history {
+      scroll-margin-top: 80px;
+      margin-top: 30px;
+    }
+    input {
+      width: min(48%, 290px);
+      background: var(--paper);
+    }
+    #list h3 {
+      font-size: 16px;
+      margin: 20px 0 8px;
+    }
+    .issue {
+      display: grid;
+      grid-template-columns: 140px 120px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      justify-items: start;
+      padding: 20px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .issue:hover,
+    nav a:hover,
+    nav a[aria-current] {
+      background: var(--wash);
+    }
+    .issue .summary {
+      font-size: 15px;
+      color: var(--sub);
+      line-height: 1.7;
+    }
+    .issue b {
+      white-space: nowrap;
+    }
+    .issue:after {
+      content: "↗";
+      color: var(--green);
+    }
+    main,
+    body:has(main:not([hidden])) header div {
+      width: min(1520px, 96%);
+      margin: auto;
+    }
+    main {
+      display: grid;
+      grid-template-columns: clamp(226px, 18vw, 276px) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(18px, 2vw, 34px);
+      padding: 20px 0 70px;
+    }
+    aside {
+      position: sticky;
+      top: 89px;
+      height: calc(100dvh - 106px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+      scrollbar-gutter: stable;
+      padding: 0 6px 16px 0;
+    }
+    aside:hover,
+    aside:focus-within {
+      scrollbar-color: var(--line) transparent;
+    }
+    aside small {
+      display: block;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      letter-spacing: 0.1em;
+    }
+    nav a {
+      display: block;
+      font-size: 15px;
+      line-height: 1.55;
+      padding: 8px 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      margin-top: 6px;
+    }
+    nav .minor {
+      font-size: 14px;
+      color: var(--sub);
+      font-weight: 400;
+      padding: 6px 10px 6px 24px;
+      margin: 0;
+    }
+    nav a[aria-current] {
+      box-shadow: inset 3px 0 var(--green);
+      color: var(--green);
+      font-weight: 600;
+    }
+    article {
+      min-width: 0;
+      padding: clamp(24px, 3vw, 48px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 17px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+      line-break: strict;
+    }
+    article h2,
+    article h3 {
+      scroll-margin-top: 88px;
+    }
+    article h2 {
+      margin: 48px 0 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      font-size: 25px;
+    }
+    article h3 {
+      margin: 32px 0 12px;
+      font-size: 19px;
+      color: var(--green);
+    }
+    blockquote,
+    .table-wrap + p.source {
+      margin: 8px 0 22px;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    blockquote + p {
+      background: var(--wash);
+      border-left: 3px solid var(--green);
+      padding: 18px;
+    }
+    ul {
+      padding-left: 1.25em;
+    }
+    li,
+    p {
+      margin: 15px 0;
+      text-wrap: pretty;
+    }
+    li::marker {
+      color: var(--green);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      margin: 12px 0;
+      scrollbar-width: thin;
+      container-type: inline-size;
+    }
+    table {
+      table-layout: auto;
+      border-collapse: collapse;
+      width: 100%;
+      font: 15px/1.65 system-ui;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 13px clamp(10px, 1.6cqi, 18px);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--wash);
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--green);
+    }
+    td {
+      border-top: 1px solid var(--line);
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+    td:first-child {
+      font-weight: 550;
+    }
+    .number {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .brief,
+    .unit {
+      white-space: nowrap;
+    }
+    .text {
+      min-width: 7em;
+    }
+    .detail {
+      min-width: clamp(9em, 19cqi, 15em);
+    }
+    tbody tr:nth-child(even) {
+      background: color-mix(in srgb, var(--wash) 35%, transparent);
+    }
+    tbody tr:hover {
+      background: var(--wash);
+    }
+    footer {
+      margin-top: 42px;
+      color: var(--green);
+      font-size: 14px;
+    }
+    #menu {
+      display: none;
+    }
+    @media (max-width: 1020px) {
+      main {
+        display: block;
+        width: 100%;
+        padding: 0;
+      }
+      aside {
+        display: none;
+      }
+      aside.open {
+        position: fixed;
+        display: block;
+        inset: 69px auto 0 0;
+        background: var(--bg);
+        padding: 0 12px 16px;
+        width: min(340px, 88vw);
+        height: calc(100dvh - 69px);
+        box-shadow: 0 0 0 100vw #0005;
+        z-index: 2;
+      }
+      body:has(aside.open) {
+        overflow: hidden;
+      }
+      #menu {
+        display: block;
+        padding: 5px;
+      }
+      article {
+        padding: 24px 18px;
+        font-size: 16px;
+        border: none;
+      }
+      article h2 {
+        font-size: 22px;
+      }
+      nav .minor {
+        padding-block: 10px;
+      }
+      header div {
+        gap: 9px;
+      }
+      .brand {
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+    }
+    @media (max-width: 760px) {
+      section {
+        padding-top: 14px;
+      }
+      .hero svg {
+        width: 100%;
+      }
+      .lead {
+        width: 100%;
+        padding: 24px 18px 46%;
+        background: none;
+      }
+      .lead p {
+        margin-right: 0;
+      }
+      .issue {
+        grid-template-columns: 1fr auto;
+        padding: 16px;
+        gap: 9px;
+      }
+      .issue .summary {
+        grid-column: 1/-1;
+      }
+      .issue:after {
+        display: none;
+      }
+      time {
+        font-size: 13px;
+      }
+      .row h2 {
+        font-size: 21px;
+      }
+      .badge {
+        padding: 2px 7px;
+      }
+      table {
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 11px 10px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <a class="brand" href="#">金融早报</a
+      ><button id="menu" hidden aria-expanded="false">目录</button
+      ><a href="#history">往期</a
+      ><button id="theme" role="switch" aria-label="夜间模式">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path
+            d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+          /></svg
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z" />
+        </svg>
+      </button>
+    </div>
+    <i id="bar"></i>
+  </header>
+  <section>
+    <div class="hero">
+      <svg viewBox="0 0 720 350" aria-hidden="true">
+        <defs>
+          <pattern
+            id="glass"
+            width="9"
+            height="10"
+            patternUnits="userSpaceOnUse"
+          >
+            <path stroke="#f9ce8a" stroke-width="2" d="M2 3h4" />
+          </pattern>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#ffc574" />
+            <stop offset="1" stop-color="#e48147" />
+          </linearGradient>
+          <g id="city" fill="currentColor">
+            <path
+              opacity=".23"
+              d="M0 290v-49h130v-40h30v24h36v-68h24v47h44v-23h44v48h24v-79h37v66h51v-46h64v24h95v-65h32v72h39v-40h45v44h25v85Z"
+            />
+            <path
+              opacity=".62"
+              d="M110 290v-37h90v-40h35v51h64v-74h21v-33h7v33h15v53h34V105l46-20v205zm442 0V157l43 21v71h32V112h38v178Z"
+            />
+            <path d="M253 290l24-166 5-70 5 70 24 166h-8l-21-112-21 112Z" />
+            <circle cx="282" cy="132" r="12" />
+            <circle cx="282" cy="208" r="26" />
+            <path
+              d="M442 290V107l9-62 49 9-7 53 10 183Z M461 59l-5 36h26l5-31Z"
+              fill-rule="evenodd"
+            />
+            <path
+              d="M515 290V157h9v-26h8v-24h5V79h3v28h6v24h7v26h9v133ZM0 290v-12h156v-20h52v-22h41v32h76v-45h42v38h40v-60h35v89zm555 0v-68h60v30h53v-63h52v101Z"
+            />
+            <path
+              fill="url(#glass)"
+              opacity=".68"
+              d="M450 116h25v149h-25zm76 50h23v109h-23zm-195 63h30v49h-30zm344-30h36v77h-36zm-107 30h39v50h-39z"
+            />
+          </g>
+        </defs>
+        <circle fill="url(#sun)" cx="391" cy="160" r="102" />
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          d="M190 97q10-2 15 5 5-9 15-9m5-15q7-1 11 4 3-6 11-7m327 7q11-3 17 4 5-9 15-9"
+        />
+        <use href="#city" />
+        <use
+          href="#city"
+          transform="translate(0 365.4) scale(1 -.26)"
+          opacity=".19"
+        />
+        <path
+          stroke="#e6af68"
+          stroke-width="3"
+          d="M244 300h211m-143 9h82m-45 10h82m-102 9h38"
+        />
+      </svg>
+      <div class="lead">
+        <time></time>
+        <h1>金融早报</h1>
+        <p></p>
+        <a id="read">阅读最新一期 →</a>
+      </div>
+    </div>
+    <div class="row" id="history">
+      <h2>历史早报</h2>
+      <input
+        type="search"
+        placeholder="搜索日期、情绪或摘要"
+        aria-label="搜索历史早报"
+      />
+    </div>
+    <div id="list"></div>
+  </section>
+  <main hidden>
+    <aside tabindex="0">
+      <small>本期目录</small>
+      <nav></nav>
+    </aside>
+    <article></article>
+  </main>
+  <script>
+    const issues = INDEX_DATA,
+      dates = Object.keys(issues).sort().reverse(),
+      latest = dates[0],
+      archive = {},
+      $ = (s) => document.querySelector(s),
+      article = $("article"),
+      nav = $("nav"),
+      side = $("aside");
+    function theme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      $("#theme").setAttribute("aria-checked", dark);
+      $("#theme").title = dark ? "切换到日间模式" : "切换到夜间模式";
+    }
+    theme(
+      localStorage.skin
+        ? localStorage.skin === "dark"
+        : matchMedia("(prefers-color-scheme:dark)").matches,
+    );
+    $("#theme").onclick = () => {
+      const dark = !document.documentElement.classList.contains("dark");
+      theme(dark);
+      localStorage.skin = dark ? "dark" : "light";
+    };
+    const month = (d) => `${d.slice(0, 4)}年${d.slice(4, 6)}月`,
+      label = (d) => month(d) + d.slice(6) + "日 " + issues[d].day;
+    function badge(d) {
+      const b = document.createElement("span"),
+        m = issues[d].mood;
+      b.className = "badge";
+      b.textContent = m || "未标注";
+      b.style.setProperty(
+        "--tone",
+        `var(--${/悲观|低迷/.test(m) ? "red" : /谨慎/.test(m) ? "gold" : /乐观|偏暖/.test(m) ? "green" : "blue"})`,
+      );
+      return b;
+    }
+    $(".lead time").append("最新一期 · " + label(latest) + " ", badge(latest));
+    $(".lead p").textContent = issues[latest].note;
+    $("#read").href = "#" + latest;
+    function search() {
+      let group = "";
+      const list = $("#list");
+      list.replaceChildren();
+      for (const d of dates) {
+        const { day, mood, note } = issues[d];
+        if (
+          !(d + label(d) + mood + note)
+            .toLowerCase()
+            .includes($("input").value.trim().toLowerCase())
+        )
+          continue;
+        if (group !== month(d)) {
+          group = month(d);
+          const h = document.createElement("h3");
+          h.textContent = group;
+          list.append(h);
+        }
+        const a = document.createElement("a");
+        a.href = "#" + d;
+        a.className = "issue";
+        const title = document.createElement("b"),
+          summary = document.createElement("span");
+        title.textContent = `${d.slice(4, 6)}月${d.slice(6)}日　${day}`;
+        summary.className = "summary";
+        summary.textContent = note;
+        a.append(title, badge(d), summary);
+        list.append(a);
+      }
+      if (!list.children.length) list.textContent = "没有匹配的早报";
+    }
+    $("input").oninput = search;
+    search();
+    let headings = [],
+      current = "",
+      active;
+    function drawer(open) {
+      side.classList.toggle("open", open);
+      $("#menu").setAttribute("aria-expanded", open);
+      if (open && active) side.scrollTop = active.offsetTop - innerHeight / 3;
+    }
+    $("#menu").onclick = () => drawer(!side.classList.contains("open"));
+    article.onclick = () => drawer(false);
+    document.onkeydown = (e) => {
+      if (e.key === "Escape") drawer(false);
+    };
+    function progress() {
+      if ($("main").hidden) return;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $("#bar").style.width = (max ? (scrollY / max) * 100 : 0) + "%";
+      const i =
+        max && scrollY >= max - 1
+          ? headings.length - 1
+          : headings.findLastIndex((h) => h.getBoundingClientRect().top <= 96);
+      const link = nav.children[i + 1];
+      if (link === active) return;
+      active?.removeAttribute("aria-current");
+      active = link;
+      link?.setAttribute("aria-current", "location");
+      if (
+        link &&
+        side.clientHeight &&
+        !side.matches(":hover,:focus-visible,:has(:focus-visible),.open")
+      ) {
+        const top = link.offsetTop - side.scrollTop;
+        if (top < 50 || top + link.offsetHeight > side.clientHeight - 10)
+          side.scrollTop = link.offsetTop - side.clientHeight * 0.35;
+      }
+    }
+    onscroll = progress;
+    onresize = progress;
+    function route() {
+      const [d, n] = location.hash.slice(1).split("/"),
+        i = dates.indexOf(d),
+        m = d.slice(0, 6);
+      drawer(false);
+      $("main").hidden = $("#bar").hidden = $("#menu").hidden = i < 0;
+      $("section").hidden = i >= 0;
+      if (i < 0) {
+        document.title = "金融早报";
+        if (d === "history") $("#history").scrollIntoView();
+        else scrollTo(0, 0);
+        return;
+      }
+      document.title = label(d) + " · 金融早报";
+      if (!archive[m]) {
+        current = "";
+        nav.replaceChildren();
+        headings = [];
+        article.textContent = "正在载入早报…";
+        const s = document.createElement("script");
+        s.src = `reports/${m}.js?v=columns-${dates.find((x) => x.startsWith(m))}`;
+        s.onload = route;
+        s.onerror = () => {
+          if (location.hash.startsWith("#" + d))
+            article.textContent = "加载失败，请刷新重试";
+        };
+        document.head.append(s);
+        return;
+      }
+      if (current !== d) {
+        current = d;
+        article.innerHTML =
+          `<time>${label(d)}　</time>` +
+          archive[m][d] +
+          `<footer>${dates[i + 1] ? `<a href="#${dates[i + 1]}">← 上一期</a>` : ""}<a href="#${d}">回到开头</a>${i ? `<a href="#${dates[i - 1]}">下一期 →</a>` : ""}</footer>`;
+        article.querySelector("time").append(badge(d));
+        article.querySelector("h1").textContent = "金融早报";
+        for (const p of article.querySelectorAll(".table-wrap+p"))
+          if (p.textContent.startsWith("（来源")) p.classList.add("source");
+        headings = [...article.querySelectorAll("h2,h3")];
+        nav.innerHTML = `<a href="#${d}">本期概览</a>`;
+        headings.forEach((h, j) => {
+          const a = document.createElement("a");
+          a.href = `#${d}/${j}`;
+          a.textContent = h.textContent.replace(/（.*?）/g, "");
+          if (h.tagName === "H3") a.className = "minor";
+          nav.append(a);
+        });
+      }
+      if (headings[n] instanceof HTMLElement) headings[n].scrollIntoView();
+      else scrollTo(0, 0);
+      progress();
+    }
+    document.onclick = (e) => {
+      const a = e.target.closest("a");
+      if (a && a.hash === location.hash) {
+        e.preventDefault();
+        route();
+      }
+    };
+    onhashchange = route;
+    route();
+  </script>
+</html>
