@@ -22,7 +22,7 @@
       --bg: #21252b;
       --paper: #282c34;
       --ink: #c8ccd4;
-      --sub: #939baa;
+      --sub: #9aa6b2;
       --line: #3e4451;
       --green: #61afef;
       --wash: #2f3441;
@@ -41,7 +41,9 @@
       margin: 0;
       font:
         16px/1.8 system-ui,
+        "Segoe UI",
         "PingFang SC",
+        "Microsoft YaHei UI",
         "Microsoft YaHei",
         sans-serif;
       font-variant-numeric: tabular-nums;
@@ -57,7 +59,7 @@
     button,
     input {
       font: inherit;
-      font-size: 14px;
+      font-size: 15px;
       background: none;
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -90,7 +92,7 @@
     }
     header div {
       height: 66px;
-      font-size: 14px;
+      font-size: 15px;
     }
     .brand {
       margin-right: auto;
@@ -181,6 +183,9 @@
     .dark .hero svg {
       color: #5c6a80;
     }
+    .hero svg use:last-of-type {
+      filter: blur(1.2px);
+    }
     .lead {
       width: 54%;
       padding: 5%;
@@ -216,7 +221,7 @@
     }
     time,
     small {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--sub);
     }
     .badge {
@@ -317,7 +322,7 @@
       margin-top: 6px;
     }
     nav .minor {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--sub);
       font-weight: 400;
       padding: 6px 10px 6px 24px;
@@ -358,7 +363,7 @@
     .table-wrap + p.source {
       margin: 8px 0 22px;
       color: var(--sub);
-      font-size: 14px;
+      font-size: 15px;
     }
     blockquote + p {
       background: var(--wash);
@@ -388,7 +393,8 @@
       table-layout: auto;
       border-collapse: collapse;
       width: 100%;
-      font: 15px/1.65 system-ui;
+      font: 500 16px/1.65 system-ui, "Segoe UI", "Microsoft YaHei UI",
+        "PingFang SC", sans-serif;
       font-variant-numeric: tabular-nums;
       overflow-wrap: normal;
       word-break: normal;
@@ -402,7 +408,7 @@
     th {
       background: var(--wash);
       font-weight: 600;
-      font-size: 14px;
+      font-size: 15px;
       color: var(--green);
     }
     td {
@@ -436,7 +442,7 @@
     footer {
       margin-top: 42px;
       color: var(--green);
-      font-size: 14px;
+      font-size: 15px;
     }
     #menu {
       display: none;
@@ -523,7 +529,7 @@
         padding: 2px 7px;
       }
       table {
-        font-size: 14px;
+        font-size: 15px;
       }
       td,
       th {
@@ -559,7 +565,7 @@
             height="10"
             patternUnits="userSpaceOnUse"
           >
-            <path stroke="#f9ce8a" stroke-width="2" d="M2 3h4" />
+            <path stroke="#f9ce8a" stroke-width="2.5" d="M2 3h4" />
           </pattern>
           <linearGradient id="sun" x2="0" y2="1">
             <stop stop-color="#ffc574" />
