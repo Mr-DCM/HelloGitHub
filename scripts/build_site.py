@@ -8,6 +8,7 @@
 产物目录: FinancialEarlyNews/_site/（已在 .gitignore 忽略）
     index.html                       按月份分组的早报索引，支持关键字过滤
     reports/<YYYYMMDD>.html          单份早报的阅读页（带上下期导航）
+    favicon.* / apple-touch-icon.png  从 templates/static/ 原样复制的站点图标
 """
 import argparse
 import glob
@@ -349,6 +350,10 @@ def build():
     index = os.path.join(SITE_DIR, 'index.html')
     template = Path(ROOT, 'templates/reader.html').read_text(encoding='utf-8')
     Path(index).write_text(template.replace('INDEX_DATA', json.dumps(issues).replace('<', r'\u003c')), encoding='utf-8')
+    static_dir = Path(ROOT, 'templates', 'static')
+    for src in static_dir.glob('*') if static_dir.is_dir() else []:
+        if src.is_file():
+            shutil.copy2(src, SITE_DIR)
     print(f"[site] 已生成 {len(items)} 份早报页面：{os.path.relpath(index, ROOT)}")
     for it in items:
         print(f"  - {it['date']}  {it['title']}  ({it['bytes']} 字节)")
